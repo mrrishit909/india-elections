@@ -1,0 +1,15 @@
+{
+  "pulled": "2026-10-04",
+  "files": {
+    "All_States_GE.csv.gz": {
+      "url": "https://raw.githubusercontent.com/tcpd/tcpd-ld-data-archive/main/downloads/All_States/All_States_GE.csv.gz",
+      "bytes": 3281576,
+      "sha256": "a2bb900e95d3b138162138372d2925e8ddd882cdad7024dc3a3bc224b4e4cdc1"
+    },
+    "2024_detailed.csv": {
+      "url": "https://raw.githubusercontent.com/in-rolls/wasted_votes/main/33-Constituency-Wise-Detailed-Result.csv",
+      "bytes": 1076637,
+      "sha256": "09739d5f3dc204286f25a596879bc469df330934ba21424920e13ba2b3d64b9a"
+    }
+  }
+}
