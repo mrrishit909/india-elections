@@ -99,12 +99,14 @@ def read_tcpd():
     for key, rs in enop_rows.items():
         vv = float(rs[0]["Valid_Votes"])
         if vv > 0:
-            q["tcpd_enop_seats"] += 1
+            q["tcpd_enop_seats"] += 1; q["tcpd_winner_margin_seats"] += 1
+            top = sorted((float(r["Votes"]) for r in rs if r["Party"] != "NOTA"), reverse=True)
+            q["tcpd_winner_margin_disagree"] += top[0] - top[1] != float([r["Margin"] for r in rs if float(r["Position"]) == 1][0])
             their = [r["ENOP"] for r in rs if r["ENOP"] != ""]
             if their and abs(1 / sum((float(r["Votes"]) / vv) ** 2 for r in rs) - float(their[0])) > 0.1:
                 q["tcpd_enop_seats_off_by_over_0_1"] += 1
     for k in ("tcpd_bypoll_rows_dropped", "tcpd_bypoll_rows_turnout_over_100", "tcpd_delayed_poll_rows_folded_in", "tcpd_nota_rows", "tcpd_sex_missing_non_nota", "tcpd_valid_votes_disagree",
-              "tcpd_vote_share_disagree_over_0_011", "tcpd_turnout_disagree_over_0_011", "tcpd_seats_2014_2019_without_a_nota_row", "tcpd_enop_seats_off_by_over_0_1", "tcpd_enop_seats"):
+              "tcpd_vote_share_disagree_over_0_011", "tcpd_turnout_disagree_over_0_011", "tcpd_seats_2014_2019_without_a_nota_row", "tcpd_enop_seats_off_by_over_0_1", "tcpd_enop_seats", "tcpd_winner_margin_disagree", "tcpd_winner_margin_seats"):
         q.setdefault(k, 0)
     return elect, year_of, q
 
@@ -128,6 +130,8 @@ def read_eci():
         allv = sum(c["votes"] for c in cs); nota = sum(c["votes"] for c in cs if c["nota"])
         q["eci_2024_valid_col_ne_sum_of_all_totals_seats"] += (allv != cs[0]["valid_col"]); q["eci_2024_valid_col_eq_candidate_totals_without_nota_seats"] += (allv - nota == cs[0]["valid_col"])
         order = sorted(cs, key=lambda c: -c["votes"]); q["eci_2024_nota_second_place_seats"] += order[1]["nota"]
+        if order[1]["nota"]:
+            q["eci_2024_nota_second_place_seat_name"] = k
     for k in ("eci_2024_general_plus_postal_ne_total", "eci_2024_valid_col_ne_sum_of_all_totals_seats", "eci_2024_nota_second_place_seats"):
         q.setdefault(k, 0)
     return seats, q
@@ -197,7 +201,7 @@ def analyse(seats):
 def main():
     elect, year_of, q = read_tcpd()
     seats24, q24 = read_eci()
-    q.update(q24)
+    q = {**q, **q24}
     results = [(a, year_of[a], elect[a]) for a in sorted(elect)] + [(18, 2024, seats24)]
     E = {int(r["election"]): r for r in table("elections")}; P = table("party_national"); B = {int(r["election"]): r for r in table("margin_bins")}
     assert sorted(E) == [a for a, _, _ in results], "elections differ"

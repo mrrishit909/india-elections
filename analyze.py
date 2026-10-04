@@ -55,6 +55,9 @@ def load_tcpd():
     quality["tcpd_vote_share_disagree_over_0_011"] = int(((live.Votes / live.Valid_Votes * 100 - live.Vote_Share_Percentage).abs() > 0.011).sum())
     quality["tcpd_turnout_disagree_over_0_011"] = int(((live.Valid_Votes / live.Electors * 100 - live.Turnout_Percentage).abs() > 0.011).sum())
     quality["tcpd_nota_best_rank"] = int(g[g.Party == "NOTA"].Position.min())
+    lv = g[g.Valid_Votes > 0].assign(key=lambda t: t.Assembly_No.astype(str) + "|" + t.State_Name + "|" + t.Constituency_No.astype(str))
+    own_margin = lv[lv.Party != "NOTA"].groupby("key").Votes.apply(lambda s: s.nlargest(2).iloc[0] - s.nlargest(2).iloc[1])
+    quality["tcpd_winner_margin_disagree"] = int((own_margin != lv[lv.Position == 1].set_index("key").Margin.reindex(own_margin.index)).sum()); quality["tcpd_winner_margin_seats"] = len(own_margin)
     late = g[g.Assembly_No >= 16]; quality["tcpd_seats_2014_2019_without_a_nota_row"] = int(late.assign(k=late.Assembly_No.astype(str) + late.State_Name + late.Constituency_No.astype(str)).groupby("k").Party.apply(lambda p: "NOTA" not in set(p)).sum())
     seat_enop = live.assign(sh=live.Votes / live.Valid_Votes, key=live.Assembly_No.astype(str) + live.State_Name + live.Constituency_No.astype(str))
     own = seat_enop.groupby("key").sh.apply(lambda s: 1 / (s ** 2).sum()); theirs = seat_enop.groupby("key").ENOP.first()
@@ -76,7 +79,8 @@ def load_eci():
     quality["eci_2024_seats"] = len(s)
     quality["eci_2024_valid_col_ne_sum_of_all_totals_seats"] = int((s.sum_total != s.valid).sum())
     quality["eci_2024_valid_col_eq_candidate_totals_without_nota_seats"] = int((s.sum_total - s.nota == s.valid).sum())
-    quality["eci_2024_nota_second_place_seats"] = sum(1 for _, g in r.groupby("seat") if g.sort_values("total", ascending=False).is_nota.tolist().index(True) == 1)
+    nota2 = [k for k, g in r.groupby("seat") if g.sort_values("total", ascending=False).is_nota.tolist().index(True) == 1]
+    quality["eci_2024_nota_second_place_seats"] = len(nota2); quality["eci_2024_nota_second_place_seat_name"] = nota2[0]
     quality["eci_2024_pc_names_unique"] = int(r.pc.nunique())
     sx = r.gender.map({"MALE": "M", "FEMALE": "F", "THIRD": "O"}).fillna("")
     c = pd.DataFrame({"election": 18, "year": 2024, "seat": seat, "seat_name": r.pc, "party": r.party, "is_nota": r.party == "NOTA", "sex": sx, "votes": r.total.astype(float),
