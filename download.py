@@ -9,7 +9,8 @@ NON-COMMERCIAL purposes, with the TCPD citation, no implied endorsement, no warr
 aggregates (results/), never the rows. Cite: Trivedi Centre for Political Data, Ashoka University, "Lok Dhaba: TCPD Indian Elections Data, Lok Sabha (GE)".
 2024: Election Commission of India (ECI) statistical report "33 - Constituency Wise Detailed Result", General Election 2024 (542 constituencies; Surat, where the
 winner was elected unopposed, is not in it). The ECI site answers scripted requests with HTTP 406 (a web-application firewall) and robots.txt is not served there, so it
-was NOT fetched from ECI and nothing was bypassed; the unchanged ECI file is on GitHub in https://github.com/in-rolls/wasted_votes (no licence file there either). The
+was NOT fetched from ECI and nothing was bypassed; a third-party copy of the ECI report is on GitHub in https://github.com/in-rolls/wasted_votes (no licence file there
+either; it cannot be compared byte for byte with ECI's file, but analyze.py and check.py test its internal consistency and its party seat totals against ECI's reported ones). The
 report's own disclaimer: "prepared only for academic and research purposes". Only aggregates are published here; raw files are fetched, never committed.
 """
 import hashlib
